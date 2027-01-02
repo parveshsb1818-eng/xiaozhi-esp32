@@ -1,0 +1,32 @@
+name: Build ESP32-S3 Super Mini
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: espressif/idf:release-v6.1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Build firmware
+        shell: bash
+        run: |
+          source "$IDF_PATH/export.sh"
+          python scripts/build.py main/boards/esp32-s3-super-mini --language en-US
+
+      - name: Upload merged firmware
+        uses: actions/upload-artifact@v7
+        with:
+          name: esp32-s3-super-mini-merged-binary
+          path: build/merged-binary.bin
+          if-no-files-found: error
